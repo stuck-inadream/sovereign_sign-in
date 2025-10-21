@@ -56,14 +56,14 @@ function Partner() {
         <p className="eyebrow">Partner integration</p>
         <h1>Only approved claims arrive here.</h1>
         <p>
-          Request the latest consent grant to see which claims the user allowed. Tokens are signed
-          for five minutes so you can verify them on the client.
+          This mock partner asks for multiple identity claims, but jose verification proves it only
+          receives what the user approved.
         </p>
       </header>
 
       <div className="button-row">
         <Link to="/" className="btn" aria-label="Back to the dashboard">
-          Back to dashboard
+          ← Back to dashboard
         </Link>
         <button
           type="button"
@@ -75,15 +75,30 @@ function Partner() {
         </button>
       </div>
 
-      <section className="card" aria-live="polite">
-        <h2>Status</h2>
-        <p>{status}</p>
+      <section className="card stack" aria-label="Partner request details">
+        <h2>What the partner is requesting</h2>
+        <p>
+          The app asks for <strong>organization</strong> and <strong>location</strong>. Grant one to
+          prove the flow, deny all to show the safeguard moment.
+        </p>
+        <ul className="request-list">
+          <li>organization — needed for workplace directory</li>
+          <li>location — rejected by default</li>
+        </ul>
+      </section>
+
+      <section className="card status-card" aria-live="polite">
+        <div className="status-header">
+          <h2>Status</h2>
+          <span className="pill">{status}</span>
+        </div>
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
         {result?.summary && <p>{result.summary}</p>}
+        {!result && !error && <p className="muted">Request a grant to populate the payload.</p>}
       </section>
 
       {result?.token && (

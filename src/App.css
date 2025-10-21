@@ -24,13 +24,12 @@ a {
 .app-shell,
 .partner-shell {
   margin: 0 auto;
-  max-width: 960px;
-  padding: 3rem 1.75rem 4rem;
+  max-width: 1040px;
+  padding: 3.5rem 1.75rem 4.25rem;
   display: grid;
-  gap: 1.75rem;
+  gap: 2.25rem;
 }
 
-.app-header,
 .partner-header {
   text-align: center;
   display: grid;
@@ -45,6 +44,72 @@ a {
   color: #64748b;
 }
 
+.hero {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.hero-copy {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.hero-copy h1 {
+  font-size: clamp(2rem, 4vw, 2.65rem);
+  margin: 0;
+}
+
+.hero-copy ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+  color: #1f2937;
+}
+
+.hero-card {
+  background: linear-gradient(145deg, #0f172a, #1f2937);
+  color: #f8fafc;
+  border-radius: 1.75rem;
+  padding: 1.85rem;
+  display: grid;
+  gap: 1.5rem;
+  box-shadow: 0 32px 70px rgba(15, 23, 42, 0.32);
+}
+
+.hero-card h2 {
+  margin: 0 0 0.75rem;
+}
+
+.hero-card ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.hero-footer {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hero-chip {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(248, 250, 252, 0.2);
+  border: 1px solid rgba(248, 250, 252, 0.35);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hero-chip--accent {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(125, 211, 252, 0.4);
+}
+
 .safe-mode {
   margin-top: 0.75rem;
   padding: 0.5rem 1rem;
@@ -52,6 +117,7 @@ a {
   background: rgba(59, 130, 246, 0.12);
   color: #1d4ed8;
   font-weight: 600;
+  width: fit-content;
 }
 
 .app-nav {
@@ -91,6 +157,16 @@ a {
   gap: 1.25rem;
 }
 
+.stack {
+  gap: 0.85rem;
+}
+
+.grid-two {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -118,7 +194,21 @@ a {
   background: rgba(248, 250, 252, 0.7);
   padding: 1rem 1.25rem;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(30, 64, 175, 0.12);
+  color: #1d4ed8;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  width: fit-content;
 }
 
 .button-row {
@@ -136,7 +226,7 @@ a {
   padding: 0.75rem 1.5rem;
   font-weight: 600;
   cursor: pointer;
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.15);
   color: #0f172a;
   transition: transform 0.12s ease, box-shadow 0.2s ease;
 }
@@ -152,9 +242,48 @@ a {
   color: #ffffff;
 }
 
+.btn--ghost {
+  background: rgba(59, 130, 246, 0.14);
+  color: #1d4ed8;
+  border: 1px solid rgba(59, 130, 246, 0.32);
+}
+
 .btn--danger {
   background: linear-gradient(135deg, #ef4444, #b91c1c);
   color: #ffffff;
+}
+
+.request-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  color: #1f2937;
+}
+
+.status-card {
+  gap: 0.75rem;
+}
+
+.status-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.muted {
+  color: #64748b;
+}
+
+.audit-card {
+  border: 1px dashed rgba(148, 163, 184, 0.5);
+  background: rgba(248, 250, 252, 0.85);
+}
+
+.audit-help {
+  margin: 0;
+  color: #475569;
+  font-size: 0.9rem;
 }
 
 .partner-shell {
@@ -181,6 +310,10 @@ a {
   .app-shell,
   .partner-shell {
     padding: 2.5rem 1.2rem 3rem;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
   }
 
   .row {

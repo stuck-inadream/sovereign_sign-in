@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { ClerkProvider, SignedIn, SignedOut } from '@clerk/clerk-react';
+import { ClerkProvider, SignedIn, SignedOut, SignIn } from '@clerk/clerk-react';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import AppRouter from './router.jsx';
 import './index.css';
@@ -44,23 +44,29 @@ const GuardScreen = () => (
 const SignedOutMessage = () => (
   <div
     style={{
+      display: 'grid',
+      gap: '1.25rem',
+      justifyItems: 'center',
       fontFamily: 'system-ui, sans-serif',
-      margin: '12vh auto',
+      margin: '10vh auto',
       maxWidth: 480,
       padding: '2.5rem',
-      borderRadius: '1.5rem',
+      borderRadius: '1.75rem',
       backgroundColor: '#ffffff',
-      border: '1px solid rgba(148, 163, 184, 0.28)',
-      boxShadow: '0 24px 60px rgba(15, 23, 42, 0.1)',
+      border: '1px solid rgba(148, 163, 184, 0.24)',
+      boxShadow: '0 32px 70px rgba(15, 23, 42, 0.12)',
       textAlign: 'center',
     }}
   >
-    <h1 style={{ margin: '0 0 1rem', fontSize: '1.6rem', color: '#0f172a' }}>
-      Sign in to manage your claims
-    </h1>
-    <p style={{ margin: 0, color: '#475569', lineHeight: 1.6 }}>
-      Use the Clerk sign-in widget to continue. Once authenticated, the dashboard will unlock.
-    </p>
+    <div>
+      <h1 style={{ margin: '0 0 0.75rem', fontSize: '1.65rem', color: '#0f172a' }}>
+        Sign in to manage your claims
+      </h1>
+      <p style={{ margin: 0, color: '#475569', lineHeight: 1.6 }}>
+        Clerk confirms who you are, then Sovereign Sign In handles which claims leave the room.
+      </p>
+    </div>
+    <SignIn appearance={{ elements: { card: { boxShadow: '0 24px 60px rgba(15,23,42,0.12)' } } }} />
   </div>
 );
 
