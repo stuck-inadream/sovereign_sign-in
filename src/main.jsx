@@ -1,37 +1,92 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { ClerkProvider } from '@clerk/clerk-react';
-import App from './App.jsx';
+import { ClerkProvider, SignedIn, SignedOut } from '@clerk/clerk-react';
 import ErrorBoundary from './ErrorBoundary.jsx';
+import AppRouter from './router.jsx';
 import './index.css';
 
-const pk = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-const SAFE = import.meta.env.VITE_SAFE_MODE === '1';
+const rootElement = document.getElementById('root');
 
-function AppRoot(){
-  if (SAFE) {
-    return <App />;
-  }
-  if (!pk) {
-    return (
-      <div style={{ padding: 24 }}>
-        <h1>Sovereign Sign In</h1>
-        <p>Missing Clerk publishable key. Add VITE_CLERK_PUBLISHABLE_KEY to .env.local and restart dev.</p>
-        <p>Debug without Clerk by setting VITE_SAFE_MODE=1 temporarily.</p>
-      </div>
-    );
-  }
-  return (
-    <ClerkProvider publishableKey={pk}>
-      <App />
+if (!rootElement) {
+  throw new Error('Root element #root is missing. Sovereign Sign In cannot hydrate.');
+}
+
+const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+const safeModeEnabled = import.meta.env.VITE_SAFE_MODE === '1';
+
+const GuardScreen = () => (
+  <div
+    style={{
+      fontFamily: 'system-ui, sans-serif',
+      margin: '12vh auto',
+      maxWidth: 540,
+      padding: '2.75rem',
+      borderRadius: '1.5rem',
+      backgroundColor: '#ffffff',
+      border: '1px solid rgba(148, 163, 184, 0.28)',
+      boxShadow: '0 28px 70px rgba(15, 23, 42, 0.1)',
+    }}
+  >
+    <h1 style={{ margin: '0 0 1rem', fontSize: '1.85rem', color: '#0f172a' }}>
+      Add your Clerk publishable key
+    </h1>
+    <p style={{ margin: '0 0 1rem', color: '#475569', lineHeight: 1.6 }}>
+      Sovereign Sign In requires <code>VITE_CLERK_PUBLISHABLE_KEY</code> in <code>.env.local</code>.
+      Paste a valid key and restart <code>npm run dev</code> to enable Clerk.
+    </p>
+    <p style={{ margin: 0, color: '#475569', lineHeight: 1.6 }}>
+      Debugging without Clerk? Temporarily set <code>VITE_SAFE_MODE=1</code>, restart the dev server,
+      and continue the demo offline.
+    </p>
+  </div>
+);
+
+const SignedOutMessage = () => (
+  <div
+    style={{
+      fontFamily: 'system-ui, sans-serif',
+      margin: '12vh auto',
+      maxWidth: 480,
+      padding: '2.5rem',
+      borderRadius: '1.5rem',
+      backgroundColor: '#ffffff',
+      border: '1px solid rgba(148, 163, 184, 0.28)',
+      boxShadow: '0 24px 60px rgba(15, 23, 42, 0.1)',
+      textAlign: 'center',
+    }}
+  >
+    <h1 style={{ margin: '0 0 1rem', fontSize: '1.6rem', color: '#0f172a' }}>
+      Sign in to manage your claims
+    </h1>
+    <p style={{ margin: 0, color: '#475569', lineHeight: 1.6 }}>
+      Use the Clerk sign-in widget to continue. Once authenticated, the dashboard will unlock.
+    </p>
+  </div>
+);
+
+const root = ReactDOM.createRoot(rootElement);
+
+let appTree = null;
+
+if (!safeModeEnabled && !clerkPublishableKey) {
+  appTree = <GuardScreen />;
+} else if (safeModeEnabled) {
+  appTree = <AppRouter />;
+} else {
+  appTree = (
+    <ClerkProvider publishableKey={clerkPublishableKey}>
+      <SignedOut>
+        <SignedOutMessage />
+      </SignedOut>
+      <SignedIn>
+        <AppRouter />
+      </SignedIn>
     </ClerkProvider>
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+root.render(
   <React.StrictMode>
-    <ErrorBoundary>
-      <AppRoot />
-    </ErrorBoundary>
-  </React.StrictMode>
+    <ErrorBoundary>{appTree}</ErrorBoundary>
+  </React.StrictMode>,
 );

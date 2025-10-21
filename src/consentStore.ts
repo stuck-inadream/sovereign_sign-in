@@ -1,28 +1,50 @@
-export type Claim = { id: string; type: string; value: string; verified: boolean };
-export type Grant = { appId: string; allowed: string[]; ts: number };
-export type Audit = { appId: string; action: 'grant'; claims: string[]; ts: number };
+export type ClaimId = 'email' | 'organization' | 'location';
 
-export const claims: Claim[] = [
-  { id: 'c1', type: 'email',        value: 'sarandahalitaj@gmail.com', verified: true },
-  { id: 'c2', type: 'organization', value: 'Stealth',                 verified: true },
-  { id: 'c3', type: 'location',     value: 'San Francisco, CA',   verified: false },
+export type Claim = {
+  id: ClaimId;
+  label: string;
+  value: string;
+};
+
+export type AuditEntry = {
+  appId: string;
+  claims: ClaimId[];
+  timestamp: string;
+};
+
+const claimList: Claim[] = [
+  { id: 'email', label: 'Email', value: 'demo@sovereign.example' },
+  { id: 'organization', label: 'Organization', value: 'Sovereign Labs' },
+  { id: 'location', label: 'Location', value: 'Remote / Earth' },
 ];
 
-let grants: Grant[] = [];
-let audits: Audit[] = [];
+const grants = new Map<string, ClaimId[]>();
+const audits: AuditEntry[] = [];
 
-export function setGrant(appId: string, allowed: string[]) {
-  const ts = Date.now();
-  const i = grants.findIndex(g => g.appId === appId);
-  if (i >= 0) grants[i] = { appId, allowed, ts };
-  else grants.push({ appId, allowed, ts });
-  audits.push({ appId, action: 'grant', claims: allowed, ts });
+export const claims = claimList;
+
+export function setGrant(appId: string, allowed: ClaimId[]): void {
+  grants.set(appId, [...allowed]);
+
+  const entry: AuditEntry = {
+    appId,
+    claims: [...allowed],
+    timestamp: new Date().toISOString(),
+  };
+
+  audits.push(entry);
 }
 
-export function getGrant(appId: string) {
-  return grants.find(g => g.appId === appId) || null;
+export function getGrant(appId: string): ClaimId[] | undefined {
+  const grant = grants.get(appId);
+  return grant ? [...grant] : undefined;
 }
 
-export function getLatestAudit() {
-  return audits[ audits.length - 1 ] || null;
+export function getLatestAudit(): AuditEntry | undefined {
+  return audits[audits.length - 1];
+}
+
+export function resetGrants(): void {
+  grants.clear();
+  audits.length = 0;
 }

@@ -1,16 +1,30 @@
-# React + Vite
+# Sovereign Sign In
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Claim-based identity sharing demo for the Clerk hackathon. Apps request individual claims; users approve a specific subset and the partner page verifies that only the approved data ships inside a short-lived token.
 
-Currently, two official plugins are available:
+## Quick start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Use Node 18 or 20.
+- `cp .env.example .env.local`
+- `npm install`
 
-## React Compiler
+### SAFE MODE demo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Keep `VITE_SAFE_MODE=1` and `VITE_JWT_SECRET=change_me_for_demo_only` in `.env.local`.
+2. Run `npm run dev` and open http://127.0.0.1:5175.
+3. Approve the organization claim on `/`.
+4. Switch to `/partner` -> **Request consent grant** -> see only `organization` in the payload plus a verified token.
+5. Click **Deny all** on the dashboard -> toast reads 'Data leak blocked' -> partner page shows 'No grant for this app'.
+6. Confirm the single-line audit entry under the dashboard cards.
 
-## Expanding the ESLint configuration
+### Clerk path
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Remove `VITE_SAFE_MODE` from `.env.local`.
+2. Set `VITE_CLERK_PUBLISHABLE_KEY=pk_test_xxx` to your Clerk key.
+3. Restart `npm run dev` and sign in with Clerk before walking through the same consent flow.
+
+### Stability guardrails
+
+- Guarded root renders a friendly prompt if the Clerk key is missing.
+- ErrorBoundary keeps the tab responsive after runtime crashes.
+- Vite server is pinned to `127.0.0.1:5175` with the overlay disabled so the demo stays stable.

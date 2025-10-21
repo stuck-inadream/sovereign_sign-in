@@ -1,16 +1,46 @@
 import { SignJWT, jwtVerify } from 'jose';
 
-const secret = new TextEncoder().encode(import.meta.env.VITE_JWT_SECRET || 'dev_secret');
+export type SovereignTokenPayload = {
+  sub: string;
+  appId: string;
+  claims: string[];
+  iat: number;
+  exp: number;
+};
 
-export async function signClaims(sub: string, appId: string, claimTypes: string[]) {
-  return await new SignJWT({ sub, appId, claims: claimTypes })
-    .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
-    .setExpirationTime('5m')
+const FIVE_MINUTES_SECONDS = 5 * 60;
+const encoder = new TextEncoder();
+
+function getSecret(): Uint8Array {
+  const secret = import.meta.env.VITE_JWT_SECRET;
+
+  if (!secret) {
+    throw new Error('Set VITE_JWT_SECRET to sign Sovereign Sign In tokens.');
+  }
+
+  return encoder.encode(secret);
+}
+
+export async function signClaims(sub: string, appId: string, claimTypes: string[]): Promise<string> {
+  const secret = getSecret();
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const payload: SovereignTokenPayload = {
+    sub,
+    appId,
+    claims: claimTypes,
+    iat: issuedAt,
+    exp: issuedAt + FIVE_MINUTES_SECONDS,
+  };
+
+  return new SignJWT(payload)
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setIssuedAt(issuedAt)
+    .setExpirationTime(issuedAt + FIVE_MINUTES_SECONDS)
     .sign(secret);
 }
 
-export async function verifyToken(token: string) {
-  const { payload } = await jwtVerify(token, secret);
-  return payload as { sub: string; appId: string; claims: string[]; iat: number; exp: number };
+export async function verifyToken(token: string): Promise<SovereignTokenPayload> {
+  const secret = getSecret();
+  const { payload } = await jwtVerify<SovereignTokenPayload>(token, secret);
+  return payload;
 }
